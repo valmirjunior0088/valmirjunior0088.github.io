@@ -17,4 +17,4 @@ let base: List(Nat) =
 let padded: List(Nat) =
     [1, ..base, 5];
 
-Fmt/print("q = (%, %), padded has % elems\n")(q.x)(q.y)(List/len(padded))
+Fmt/print("q = (%, %), padded has % elems\n")(q.x)(q.y)(List/length(padded))

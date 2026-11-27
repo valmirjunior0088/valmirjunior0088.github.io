@@ -1,6 +1,6 @@
-use /std/{Fmt, Nat, Vec};
+use /std/{Fmt, List, Nat, Vec};
 
-pub let head(@T: Type, @n: Nat, xs: Vec(T, n + 1)) -> T =
-    Vec/first(xs);
+pub let head(@T: Type, @n: Nat, xs: Vec(T, n + 1)) -> T =>
+    List/get(xs.list, 0);
 
 Fmt/print("head = %\n")(head(Vec/cons(7, Vec/cons(8, Vec/nil()))))

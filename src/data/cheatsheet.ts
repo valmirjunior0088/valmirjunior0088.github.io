@@ -7,7 +7,7 @@ export interface CheatsheetCard {
 }
 
 // One flat, searchable list, ordered least to most complex. It used to be two hand-balanced columns of titled sections; the rail lays cards out in a grid now, so balancing is the layout's job and grouping is the search box's, which leaves ordering as the only thing this file still has to get right.
-// Code lines are plain Curios, written the way `curios format` writes it at the card's width; the build highlights them with the compiler's own grammar (src/lib/highlight.ts).
+// Code lines are plain Curios, written the way `curios format --line-width 50` writes it, the narrowest width the formatter takes and one inside the rail's measure; the build highlights them with the compiler's own grammar (src/lib/highlight.ts).
 // Glosses mark inline code with backticks; see src/lib/inline.ts.
 export const CHEATSHEET: CheatsheetCard[] = [
   {
@@ -28,7 +28,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
         "--- Twice the input.",
         "---",
         "--- Never overflows, since `Nat` is unbounded.",
-        "pub let double(n: Nat) -> Nat =",
+        "pub let double(n: Nat) -> Nat =>",
         "    n + n;",
       ],
     ],
@@ -134,10 +134,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "OPERATORS",
     code: [
       [
-        "match 0 < d",
-        "| true => n / d",
-        "| false => 0",
-        "end",
+        "match 0 < d | true => n / d | false => 0 end",
       ],
     ],
     gloss:
@@ -161,7 +158,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
         "pub let zero: Nat =",
         "    0;",
         "",
-        "pub let bump(n: Nat) -> Nat =",
+        "pub let bump(n: Nat) -> Nat =>",
         "    n + 1;",
       ],
     ],
@@ -223,7 +220,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "BINDINGS",
     code: [
       [
-        "let walk(n: Nat) -> Nat =",
+        "let walk(n: Nat) -> Nat =>",
         "    walk(n);",
       ],
       ["let n = n + 1;  -- refused"],
@@ -236,13 +233,13 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "BINDINGS",
     code: [
       [
-        "let increment(n: Nat) -> Nat =",
+        "let increment(n: Nat) -> Nat =>",
         "    n + 1;",
       ],
       ["(x: Nat) => x + 1"],
     ],
     gloss:
-      "The sugar is a lambda with a telescope in front of it. A `let` telescope is a signature: a plain or `@` parameter is always `name: type`, and a `use` one is its concept application; a bare lambda annotates only where context supplies nothing",
+      "The sugar is a lambda with a name in front of it, its body after the same `=>`. A local function leaves its types to inference where a lambda may, as in `let increment(n) => n + 1;`; a top-level one, and one that names itself, states every parameter's type and its result",
   },
   {
     title: "Irrefutable patterns in binders",
@@ -305,7 +302,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "STRUCTS",
     code: [["let p: Point =", "    Point { x = 1, y = 2 };"]],
     gloss:
-      "Every field named, and checked in declaration order. A parameterized head may supply its type arguments before the block, as `Pair(Nat, Bool) { … }`, and `label(params) = value` sugar assigns a lambda",
+      "Every field named, and checked in declaration order. A parameterized head may supply its type arguments before the block, as `Pair(Nat, Bool) { … }`, and `label(params) => value` sugar assigns a lambda",
   },
   {
     title: "Copy the rest, then override",
@@ -423,7 +420,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "TELESCOPES",
     code: [
       [
-        "let join(@A: Type, use Show(A), v: A) -> Str =",
+        "let join(@A: Type, use Show(A), v: A) -> Str =>",
         "    Show/show(v);",
       ],
     ],
@@ -449,7 +446,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "RECURSION",
     code: [
       [
-        "let factorial(n: Nat) -> Nat =",
+        "let factorial(n: Nat) -> Nat =>",
         "    match n",
         "    | 0 => 1",
         "    | pred + 1 => n * factorial(pred)",
@@ -464,7 +461,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "RECURSION",
     code: [
       [
-        "let last(values: List(Nat)) -> Option(Nat) =",
+        "let last(values: List(Nat)) -> Option(Nat) =>",
         "    match values",
         "    | [] => Option/none()",
         "    | [only] => Option/some(only)",
@@ -480,7 +477,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "RECURSION",
     code: [
       [
-        "let lines(bytes: Bytes) -> Nat =",
+        "let lines(bytes: Bytes) -> Nat =>",
         "    match bytes",
         "    | x[] => 0",
         "    | x['\\n', ..tail] => 1 + lines(tail)",
@@ -496,9 +493,9 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "RECURSION",
     code: [
       [
-        "let even(n: Nat) -> Bool =",
+        "let even(n: Nat) -> Bool =>",
         "    match n | 0 => true | p + 1 => odd(p) end",
-        "and odd(n: Nat) -> Bool =",
+        "and odd(n: Nat) -> Bool =>",
         "    match n | 0 => false | p + 1 => even(p) end;",
         "",
         "even(input)",
@@ -522,7 +519,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "PACKED",
     code: [
       [
-        "match Nat/eql(Bytes/len(a), Bytes/len(b))",
+        "match Nat/eql(Bytes/length(a), Bytes/length(b))",
         "| true => Bytes/and(a, b)",
         "| false => x[]",
         "end",
@@ -557,7 +554,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     code: [
       [
         "satisfy Show(Nat) {",
-        "    show(n) = Nat/to_str(n),",
+        "    show(n) => Nat/to_str(n),",
         "}",
       ],
     ],
@@ -583,8 +580,8 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "POLYMORPHISM",
     code: [
       [
-        "satisfy (@A: Type, use Show(A)) => Show(List(A)) {",
-        "    show(values) =",
+        "satisfy (@A: Type, use Show(A)) -> Show(List(A)) {",
+        "    show(values) =>",
         '        List/fold(values, "", (v, r) =>',
         "            Str/concat(r, Show/show(v))),",
         "}",
@@ -613,7 +610,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     code: [
       ["satisfy Eql(Point) {", "    ..", "}"],
       [
-        "satisfy (@A: Type, use Eql(A)) => Eql(Tree(A)) {",
+        "satisfy (@A: Type, use Eql(A)) -> Eql(Tree(A)) {",
         "    ..",
         "}",
       ],
@@ -627,7 +624,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
     code: [
       [
         "let reverse: Ord(Nat) =",
-        "    Ord { ord(a, b) = compare_reverse(a, b) };",
+        "    Ord { ord(a, b) => compare_reverse(a, b) };",
         "",
         "sort(@_, use reverse, values)",
       ],
@@ -676,7 +673,10 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "EFFECTS",
     code: [
       [
-        "let sum(a: Option(Nat), b: Option(Nat)) -> Option(Nat) =",
+        "let sum(",
+        "    a: Option(Nat),",
+        "    b: Option(Nat),",
+        ") -> Option(Nat) =>",
         "    let x = a!;",
         "    let y = b!;",
         "    Option/some(x + y);",
@@ -729,9 +729,11 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "EFFECTS",
     code: [
       [
-        "satisfy (@S: Type) => Monad((A: Type) => State(S, A)) {",
-        "    pure(@A, a) = State/pure(a),",
-        "    bind(@A, @B, m, f) = State/bind(m, f),",
+        "satisfy (",
+        "    @S: Type,",
+        ") -> Monad((A: Type) => State(S, A)) {",
+        "    pure(@A, a) => State/pure(a),",
+        "    bind(@A, @B, m, f) => State/bind(m, f),",
         "}",
       ],
     ],
@@ -743,10 +745,12 @@ export const CHEATSHEET: CheatsheetCard[] = [
     tag: "PROOFS",
     code: [
       [
-        "let sym(@x: Nat, @y: Nat, p: Eq()(x, y)) -> Eq()(y, x) =",
-        "    match p",
-        "    | refl(@_) => Eq/refl()",
-        "    end;",
+        "let sym(",
+        "    @x: Nat,",
+        "    @y: Nat,",
+        "    p: Eq()(x, y),",
+        ") -> Eq()(y, x) =>",
+        "    match p | refl(@_) => Eq/refl() end;",
       ],
     ],
     gloss:
@@ -755,7 +759,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
   {
     title: "Declare a test",
     tag: "TESTS",
-    code: [["test the_answer_holds =", "    Test/assert(21 * 2 == 42);"]],
+    code: [["test the_answer_holds =>", "    Test/assert(21 * 2 == 42);"]],
     gloss:
       "A `test` item is a description of type `/std/Test`, built from its combinators. It takes no parameters — a claim about every instantiation is a proposition, so it is a `let` — and is never `pub`, since its name is its report line rather than an export",
   },

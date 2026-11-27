@@ -1,6 +1,6 @@
 use /std/{Nat, Option, Fmt, print};
 
-let sum_all(a: Option(Nat), b: Option(Nat), c: Option(Nat)) -> Option(Nat) =
+let sum_all(a: Option(Nat), b: Option(Nat), c: Option(Nat)) -> Option(Nat) =>
     let x = a!;
     let y = b!;
     let z = c!;

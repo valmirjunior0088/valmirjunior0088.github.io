@@ -1,13 +1,13 @@
 use /std/{Fmt, List, Nat, Option, Str};
 
-let combine(a: Option(Nat), b: Option(Nat)) -> Nat =
+let combine(a: Option(Nat), b: Option(Nat)) -> Nat =>
     match (a, b)
     | (some(x), some(y)) => x + y
     | (some(x), none()) | (none(), some(x)) => x
     | (none(), none()) => 0
     end;
 
-let shape(values: List(Nat)) -> Str =
+let shape(values: List(Nat)) -> Str =>
     match values
     | [] => "empty"
     | [_] => "one"

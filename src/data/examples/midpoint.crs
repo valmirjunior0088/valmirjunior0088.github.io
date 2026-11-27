@@ -5,10 +5,10 @@ pub struct Point: pub Type {
     y: Nat,
 }
 
-let midpoint(Point { x = ax, y = ay }: Point, Point { x = bx, y = by }: Point) -> Point =
+let midpoint(Point { x = ax, y = ay }: Point, Point { x = bx, y = by }: Point) -> Point =>
     Point { x = (ax + bx) / 2, y = (ay + by) / 2 };
 
-let bounds(p: Point) -> {Nat, Nat} =
+let bounds(p: Point) -> {Nat, Nat} =>
     (p.x, p.y);
 
 let m: Point =

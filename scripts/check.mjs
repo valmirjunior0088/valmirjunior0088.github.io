@@ -78,7 +78,7 @@ for (const example of EXAMPLES.filter((example) => onDisk.includes(example.name)
   const file = `${example.name}.crs`;
   const path = join(EXAMPLES_DIR, file);
 
-  const lint = curios(["lint", path]);
+  const lint = curios(["check", path]);
   const lints = Number(/^(\d+) lints?\b/m.exec(lint.output)?.[1] ?? NaN);
   if (lints !== 0) fail(`${file} does not lint clean`, lint.output);
 
@@ -95,7 +95,22 @@ for (const example of EXAMPLES.filter((example) => onDisk.includes(example.name)
   else pass(`${file} reports ${describe(want)}`);
 }
 
-// The home page's terminal shows what `curios run --color always` printed for the snippet above it, captured whole, colours included — src/data/hero-diagnostic.ansi. The snippet is run under the file name the page gives it, which the capture names on its first line. Step times are the one thing a second run need not repeat, so a time compares equal to any other. `--update` captures it again, which is what a pin bump that changes a report asks for.
+// What a terminal is left showing once the live drawing is done. Its status, drawn beneath what is settled, is redrawn and then erased — a move up for each of its lines past the first, a carriage return, then erase-below — so the bytes a run writes hold lines a reader never sees. Only the colours are kept, which is all the page's terminal paints.
+const shown = (bytes) => {
+  const lines = [""];
+  let row = 0;
+  for (const [token, up] of bytes.matchAll(/\x1b\[(\d*)A|\x1b\[J|\x1b\[\?7[hl]|\x1b\[[0-9;]*m|\r|\n|[^\x1b\r\n]+/g)) {
+    if (up !== undefined) row = Math.max(0, row - Number(up || 1));
+    else if (token === "\x1b[J") lines.splice(row, lines.length - row, "");
+    else if (token === "\n") {
+      row += 1;
+      if (row === lines.length) lines.push("");
+    } else if (token !== "\r" && !token.startsWith("\x1b[?7")) lines[row] += token;
+  }
+  return lines.join("\n");
+};
+
+// The home page's terminal shows what `curios run --progress live --color always` leaves on a terminal for the snippet above it, colours included — src/data/hero-diagnostic.ansi: the tree a reader's terminal draws, which a pipe is given only when it asks. The snippet is run under the file name the page gives it, which the capture names on its first line. Step times are the one thing a second run need not repeat, so a time compares equal to any other. `--update` captures it again, which is what a pin bump that changes a report asks for.
 const HERO_CAPTURE = join(ROOT, "src/data/hero-diagnostic.ansi");
 const { HERO } = await import("../src/data/home.ts");
 const captured = readFileSync(HERO_CAPTURE, "utf8");
@@ -116,15 +131,16 @@ const name = HERO.file;
 const dir = mkdtempSync(join(tmpdir(), "curios-check-"));
 try {
   writeFileSync(join(dir, name), `${HERO.program.join("\n")}\n`);
-  const run = curios(["run", "--color", "always", name], { cwd: dir });
+  const run = curios(["run", "--progress", "live", "--color", "always", name], { cwd: dir });
+  const screen = shown(run.output);
   const steady = (text) => text.replace(/\d+\.\d+s\b/g, "0.0s");
   if (process.argv.includes("--update")) {
-    writeFileSync(HERO_CAPTURE, run.output);
+    writeFileSync(HERO_CAPTURE, screen);
     pass("captured the home page's terminal again");
-  } else if (steady(run.output) === steady(captured.trimEnd())) {
+  } else if (steady(screen) === steady(captured.trimEnd())) {
     pass("the home page's terminal is what the compiler prints");
   } else {
-    fail("the home page's terminal is not what the compiler prints for the snippet above it — `node scripts/check.mjs --update` captures it again", run.output);
+    fail("the home page's terminal is not what the compiler prints for the snippet above it — `node scripts/check.mjs --update` captures it again", screen);
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });

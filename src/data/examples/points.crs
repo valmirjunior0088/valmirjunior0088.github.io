@@ -7,7 +7,7 @@ pub struct Point: pub Type {
 }
 
 satisfy Add(Point) {
-    add(a, b) = Point { x = a.x + b.x, y = a.y + b.y },
+    add(a, b) => Point { x = a.x + b.x, y = a.y + b.y },
 }
 
 satisfy Spell(Point) {
