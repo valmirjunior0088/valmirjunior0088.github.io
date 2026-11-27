@@ -2,7 +2,44 @@
 
 let modulePromise = null;
 
-// Every step is announced twice: `{ phase: "begin", step }` before it starts and `{ phase: "end", step, ms }` once it is timed. The page draws a breadcrumb from that — finished steps behind, the one in play on the end — which it cannot do from durations alone, since a duration only exists after the wait it is measuring is over.
+const WASM = "/curios/js/curios_js_bg.wasm";
+
+// Count the decoded bytes as they pass to WebAssembly, preserving streaming compilation. The release fetch writes their total beside the wasm; an uncompressed response's Content-Length also works if that metadata is unavailable. With neither, loading still works, but only its completion can be reported.
+async function compilerResponse(onPhase) {
+  const [response, size] = await Promise.all([
+    fetch(WASM),
+    fetch(`${WASM}.json`).then((response) => response.ok ? response.json() : null).catch(() => null),
+  ]);
+  if (!response.ok) throw new Error(`Couldn't fetch ${WASM}: ${response.status} ${response.statusText}`);
+
+  const recorded = Number(size?.bytes);
+  const total = Number.isSafeInteger(recorded) && recorded > 0
+    ? recorded
+    : response.headers.has("Content-Encoding") ? 0 : Number(response.headers.get("Content-Length"));
+  if (!response.body) return response;
+  const measurable = Number.isSafeInteger(total) && total > 0;
+
+  let received = 0;
+  let percent = 0;
+  const progress = new TransformStream({
+    transform(chunk, controller) {
+      received += chunk.byteLength;
+      // Only EOF earns 100%, and only a changed integer needs a message to the page.
+      const next = measurable ? Math.min(99, Math.floor(received / total * 100)) : 0;
+      if (next > percent) {
+        percent = next;
+        onPhase({ phase: "progress", step: "load", percent });
+      }
+      controller.enqueue(chunk);
+    },
+    flush() {
+      onPhase({ phase: "progress", step: "load", percent: 100 });
+    },
+  });
+  return new Response(response.body.pipeThrough(progress), { headers: response.headers });
+}
+
+// Every step announces its beginning and its timed end; the compiler download also sends `{ phase: "progress", step: "load", percent }` as bytes arrive. The page draws a breadcrumb from those events — finished steps behind, the one in play on the end.
 function loadModule(onPhase) {
   if (modulePromise) return modulePromise;
 
@@ -11,8 +48,8 @@ function loadModule(onPhase) {
     onPhase({ phase: "begin", step: "load" });
     const loadStart = performance.now();
     const mod = await import("/curios/js/curios_js.js");
-    // The wasm is named explicitly rather than left to the bundle's own default: curios builds its browser bundle through wasm-bindgen's library rather than its command line, and the library omits the default module path the command line emits, so an argument-less init reaches WebAssembly.instantiate with nothing to instantiate. Naming it here is what the default would have resolved to anyway, and it stays correct if the bundle regains one.
-    await mod.default({ module_or_path: "/curios/js/curios_js_bg.wasm" });
+    // The response names the wasm explicitly rather than relying on a default path the release's wasm-bindgen bundle omits. Passing it through init keeps the bundle's streaming instantiation and its fallback intact.
+    await mod.default({ module_or_path: await compilerResponse(onPhase) });
     onPhase({ phase: "end", step: "load", ms: performance.now() - loadStart });
 
     // The first compile pays whatever the module defers until it is asked for real work. Spending that on a throwaway program keeps it out of the number reported for the program you actually wrote — and it is a wait worth naming, because on a cold page it is long enough to see.

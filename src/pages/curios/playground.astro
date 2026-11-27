@@ -54,7 +54,10 @@ const OUTPUT_PLACEHOLDER = "Nothing has been printed. Go break something — it 
 
   // What loader.js hands back. It is a published asset rather than a source module, so nothing checks this against it; it is written down here so the rest of the script is checked against something.
   type Step = "load" | "warm" | "compile" | "run";
-  type PhaseEvent = { phase: "begin"; step: Step } | { phase: "end"; step: Step; ms: number; bytes?: number };
+  type PhaseEvent =
+    | { phase: "begin"; step: Step }
+    | { phase: "progress"; step: "load"; percent: number }
+    | { phase: "end"; step: Step; ms: number; bytes?: number };
   type Report =
     | { ok: true; bytes: Uint8Array<ArrayBuffer>; run: { stdout: string; stderr: string; exitCode: number; trap?: string | null } }
     | { ok: false; phase: "load" | "compile" | "run" | "internal"; ms?: number; error: string; runs?: Run[] };
@@ -172,6 +175,10 @@ const OUTPUT_PLACEHOLDER = "Nothing has been printed. Go break something — it 
     if (content) stepLine.replaceChildren(content);
     else stepLine.replaceChildren();
     stepLine.dataset.tone = tone ?? "";
+  }
+
+  function setWorkingStep(step: Step, percent = 0) {
+    setStep(`${STEPS[step].doing}${step === "load" ? ` ${percent}%` : ""}`, "working");
   }
 
   // "ran 12.4kb of WebAssembly in 0.3ms", with the size standing in for the module it measures. The anchor is minted without an href and kept aside for the result to arm: the bytes only reach the page a moment after this is drawn, and until then there is nothing to hand over — an anchor with no href is inert and unstyled, which is the truth of that moment.
@@ -296,7 +303,7 @@ const OUTPUT_PLACEHOLDER = "Nothing has been printed. Go break something — it 
     setTrail([]);
 
     // Named here rather than waited for: spawning the worker and fetching its script takes long enough on a cold page to leave the line blank, and the first "begin" from the worker overwrites this the moment it lands, so guessing wrong costs nothing.
-    setStep(loaded ? STEPS.compile.doing : STEPS.load.doing, "working");
+    setWorkingStep(loaded ? "compile" : "load");
 
     try {
       const result = await compileAndReport(source.value, (event) => {
@@ -304,8 +311,8 @@ const OUTPUT_PLACEHOLDER = "Nothing has been printed. Go break something — it 
         if (event.phase === "end" && event.step === "load") loaded = true;
         if (ticket !== current) return;
 
-        if (event.phase === "begin") {
-          setStep(STEPS[event.step].doing, "working");
+        if (event.phase !== "end") {
+          setWorkingStep(event.step, event.phase === "progress" ? event.percent : 0);
           return;
         }
         // The run step is handed the size of the module it ran alongside its duration: with no second pane to state it, the breadcrumb is the only place the compiler's output gets measured — or offered.

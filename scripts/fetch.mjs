@@ -5,7 +5,7 @@
 // package.json's "releaseArtifacts" field is the single source of truth for the pinned release — the deploy workflow (.github/workflows/deploy.yml) runs this same script, so bumping the tag in package.json is the only edit a release needs.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,6 +50,11 @@ try {
   const paths = Object.fromEntries(await Promise.all(ASSETS.map(async (asset) => [asset, await download(asset, temporary)])));
 
   untar(paths["curios-js.tar.gz"], join(DEST, "js"));
+
+  // Fetch streams expose decoded bytes, while Content-Length may measure a compressed response. Keep the wasm's unpacked size beside it so the playground's download percentage measures the same bytes on every host.
+  const wasm = join(DEST, "js/curios_js_bg.wasm");
+  writeFileSync(`${wasm}.json`, `${JSON.stringify({ bytes: statSync(wasm).size })}\n`);
+
   untar(paths["curios-docs.tar.gz"], join(DEST, "docs/rust"));
 
   // The TextMate grammars the compiler's editors highlight with, and classes.json, the table that gives each of the compiler's classes the scopes the grammars write for it — the release's own, so the site colours Curios with what the release it pins ships (src/lib/highlight.ts). Unpacked fresh, so nothing a release dropped lingers from the last one.
