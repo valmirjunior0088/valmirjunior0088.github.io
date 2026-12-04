@@ -1,4 +1,4 @@
-use /std/{Fmt, List, Nat, Vec};
+use /std/{Fmt, List, Nat, Vec}
 
 pub let head(@T: Type, @n: Nat, xs: Vec(T, n + 1)) -> T =>
     List/get(xs.list, 0);

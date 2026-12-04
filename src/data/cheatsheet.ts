@@ -46,32 +46,32 @@ export const CHEATSHEET: CheatsheetCard[] = [
     title: "Bring modules into scope",
     tag: "MODULES",
     code: [
-      ["use /std/{Nat, Bool};"],
-      ["pub use Option/*;"],
+      ["use /std/{Nat, Bool}"],
+      ["pub use Option/*"],
     ],
     gloss:
-      "There is no bare `use path;` form, so an import always comes through a group. Prefixing it with `pub` re-exports what it imports, and a glob takes the exported surface only, never a subtree-private name",
+      "There is no bare `use path` form, so an import always comes through a group. Prefixing it with `pub` re-exports what it imports, and a glob takes the exported surface only, never a subtree-private name",
   },
   {
     title: "Load a submodule from disk",
     tag: "MODULES",
-    code: [["pub mod Nat;"]],
+    code: [["pub mod Nat"]],
     gloss:
-      "Loads from the header's stem directory — `mod Nat;` in `main.crs` reads `main/Nat.crs`",
+      "A module that is its name alone loads its file: a unit's root reads it from the directory it sits in, so `mod Nat` in `main.crs` reads `Nat.crs` beside it, and `Nat`'s own modules come from `Nat/`",
   },
   {
     title: "Inline module",
     tag: "MODULES",
     code: [
       [
-        "pub mod Internal",
+        "pub mod Internal {",
         "    pub let value: Nat =",
         "        1;",
-        "end",
+        "}",
       ],
     ],
     gloss:
-      "A module written in place rather than read from a file, closed by `end` — the one module form that needs no file system behind it",
+      "A module written in place rather than read from a file, its items in braces — the one module form that needs no file system behind it",
   },
   {
     title: "List literal with spreads",
@@ -568,6 +568,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
       [
         "pub concept Ord(A: Type): pub Type {",
         "    use Eql(A),",
+        "    use Cmp(A),",
         "    ord(A, A) -> Ordering,",
         "}",
       ],
@@ -616,7 +617,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
       ],
     ],
     gloss:
-      "The form takes a telescope like any other witness. A derived `Eql` is structural — the same constructor with pairwise equal payloads — and a derived `Ord` ranks constructors before payloads. `Spell`, `Eql`, `Ord` and `Hash` are the only concepts that derive",
+      "The form takes a telescope like any other witness. A derived `Eql` is structural — the same constructor with pairwise equal payloads — and a derived `Ord` ranks constructors before payloads. `Spell`, `Eql`, `Eql/Lawful`, `Cmp`, `Ord`, `Ord/Lawful`, `Hash` and `Hash/Key` are the only concepts that derive",
   },
   {
     title: "Override resolution",
@@ -626,7 +627,7 @@ export const CHEATSHEET: CheatsheetCard[] = [
         "let reverse: Ord(Nat) =",
         "    Ord { ord(a, b) => compare_reverse(a, b) };",
         "",
-        "sort(@_, use reverse, values)",
+        "List/ord(@_, use reverse, xs, ys)",
       ],
     ],
     gloss:

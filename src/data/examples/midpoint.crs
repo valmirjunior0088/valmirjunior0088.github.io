@@ -1,4 +1,4 @@
-use /std/{Fmt, Nat};
+use /std/{Fmt, Nat}
 
 pub struct Point: pub Type {
     x: Nat,

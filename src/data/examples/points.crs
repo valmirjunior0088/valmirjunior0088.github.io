@@ -1,5 +1,5 @@
-use /std/{Fmt, Nat, Spell};
-use /std/ops/{Add};
+use /std/{Fmt, Nat, Spell}
+use /std/ops/{Add}
 
 pub struct Point: pub Type {
     x: Nat,

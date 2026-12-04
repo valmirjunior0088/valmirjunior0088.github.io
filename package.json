@@ -15,7 +15,7 @@
   },
   "releaseArtifacts": {
     "repo": "valmirjunior0088/curios",
-    "tag": "release/0.17.0"
+    "tag": "release/0.17.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

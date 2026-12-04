@@ -1,4 +1,4 @@
-use /std/{Eq, List, Nat, print};
+use /std/{Eq, List, Nat, print}
 
 pub let sum(values: List(Nat)) -> Nat =>
     match values | [] => 0 | [head, ..tail] => head + sum(tail) end;

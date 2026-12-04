@@ -1,4 +1,4 @@
-use /std/{Fmt, Nat, Str, Map, print};
+use /std/{Fmt, Nat, Str, Map, print}
 
 let m0: Map(Str, Nat) =
     Map/empty();

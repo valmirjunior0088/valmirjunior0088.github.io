@@ -1,5 +1,5 @@
-use /std/{Bool, Nat, Vec, print};
-use /std/Bool/{False};
+use /std/{Bool, Nat, Vec, print}
+use /std/Bool/{False}
 
 pub let broken(@n: Nat) -> Vec(Nat, n) =>
     Vec/cons(0, Vec/nil());

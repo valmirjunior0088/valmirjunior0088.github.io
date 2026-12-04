@@ -15,7 +15,7 @@ export const HERO = {
   file: "vector.crs",
   // The program the terminal below it runs. A program rather than a module, so the terminal can show the command a reader would type to see the refusal: `curios run`. The last line is never reached, which is the point.
   program: [
-    "use /std/{Nat, Vec, print};",
+    "use /std/{Nat, Vec, print}",
     "",
     "let empty: Vec(Nat, 0) =",
     "    Vec/nil();",
